@@ -3,8 +3,9 @@ utilities and stuff for me when reinstalling
 
 add yourself to sudoers
 
-`su root `
-`nano /etc/sudoers `
+`su root`
+
+`nano /etc/sudoers`
 
 add at the bottom
 `user_name ALL=(ALL:ALL)  ALL`
