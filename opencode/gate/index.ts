@@ -97,5 +97,21 @@ export default Plugin.define({
         } catch {}
       }
     })
+
+    await ctx.command.transform((editor) => {
+      editor.add({
+        name: "gate",
+        description: "Show which instruction file each gated model loads",
+        execute: async ({ sessionID }) => {
+          const lines = [...targets]
+            .sort()
+            .map((target) => `  ${target} -> ${files.get(target) ?? defaultPath}`)
+          await ctx.session.synthetic({
+            sessionID,
+            text: ["zyon.model-gate", `default: ${defaultPath}`, "targets:", ...lines].join("\n"),
+          })
+        },
+      })
+    })
   },
 })

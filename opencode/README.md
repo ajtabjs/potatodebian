@@ -9,7 +9,8 @@ when one of the gated models handles the request.
 | --- | --- |
 | `ZYON.md` | `~/ZYON.md` |
 | `gate/index.ts` | `~/.config/opencode/gate/index.ts` |
-| `example.jsonc` | merged into `~/.config/opencode/opencode.jsonc` |
+| `example.jsonc` | just the plugin entry, for merging into an existing config |
+| `opencode.jsonc` | full config; provider keys are `{env:...}` placeholders |
 
 The real `opencode.jsonc` is not tracked here because it holds provider API
 keys. `example.jsonc` carries only the plugin entry.
@@ -50,6 +51,11 @@ Defaults, when no options are passed:
 
 Any other model runs with no instruction. Files are re-read when their mtime
 changes, so edits apply on the next request without a restart.
+
+## Commands
+
+`/gate` prints the active default file and every gated target with the file it
+resolves to. It is registered by the plugin and answers without a model call.
 
 ## Multiple personalities
 
