@@ -1,41 +1,64 @@
 # opencode
 
-Config for a model-gated instruction file. The Zyon operating instruction only
-loads when one of the gated models handles the request.
+Config for a model-gated instruction file. An operating instruction only loads
+when one of the gated models handles the request.
 
 ## Files
 
 | File | Goes to |
 | --- | --- |
 | `ZYON.md` | `~/ZYON.md` |
-| `plugins/zyon-model-gate.ts` | `~/.config/opencode/plugins/zyon-model-gate.ts` |
+| `gate/index.ts` | `~/.config/opencode/gate/index.ts` |
+| `example.jsonc` | merged into `~/.config/opencode/opencode.jsonc` |
 
-`opencode.jsonc` is not tracked here because it holds provider API keys.
+The real `opencode.jsonc` is not tracked here because it holds provider API
+keys. `example.jsonc` carries only the plugin entry.
 
 ## Install
 
 ```sh
 cp ZYON.md ~/ZYON.md
-mkdir -p ~/.config/opencode/plugins
-cp plugins/zyon-model-gate.ts ~/.config/opencode/plugins/
+mkdir -p ~/.config/opencode/gate
+cp gate/index.ts ~/.config/opencode/gate/index.ts
 ```
 
+Then add the `plugins` entry from `example.jsonc` to
+`~/.config/opencode/opencode.jsonc`.
+
 No `AGENTS.md` should exist at `~/AGENTS.md` or `~/.config/opencode/AGENTS.md`.
-The instruction is deliberately named `ZYON.md` so OpenCode's ambient discovery
-does not load it for every model.
+The instructions are deliberately named `*.md` so OpenCode's ambient discovery
+does not load them for every model.
 
 ## Gate
 
-`zyon-model-gate.ts` hooks the `context` event and appends `ZYON.md` to the
-system parts only when the request model matches:
+`gate/index.ts` hooks the `context` event and appends the instruction file to
+the system parts only when the request model matches.
 
-- `logfare/deepseek-v4.1-flash`
-- `opencode/deepseek-v4.1-flash-free`
+Options, all optional:
 
-Any other model runs with no instruction. Edit `DEFAULT_TARGETS` in the plugin
-to change the list. The file is re-read when its mtime changes, so edits apply
-on the next request without a restart.
+| Option | Meaning |
+| --- | --- |
+| `path` | Default instruction file. `~/` expands to `$HOME`. Default `~/ZYON.md`. |
+| `targets` | Models that get `path`. `provider/model` matches exactly; an entry without a slash matches a substring of the model ID. |
+| `files` | Map of `provider/model` to its own instruction file. Each key is also added as a target. |
+| `debug` | When `true`, appends one line per injection to `/tmp/opencode/zyon-gate.log`. |
 
-The instruction path resolves from `$HOME` at runtime (`~/ZYON.md`), so the
-plugin works on a machine with a different username. Override it with
-`options.path`; a leading `~/` there is expanded too.
+Defaults, when no options are passed:
+
+- targets: `logfare/deepseek-v4.1-flash`, `opencode/deepseek-v4.1-flash-free`
+- file: `~/ZYON.md`
+
+Any other model runs with no instruction. Files are re-read when their mtime
+changes, so edits apply on the next request without a restart.
+
+## Multiple personalities
+
+`VEX.md` is a second instruction file with the same rules and a different
+voice. Bind it to one model by pointing `files` at it:
+
+```jsonc
+"files": {
+  "logfare/deepseek-v4.1-flash": "~/ZYON.md",
+  "opencode/deepseek-v4.1-flash-free": "~/VEX.md"
+}
+```

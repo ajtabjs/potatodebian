@@ -1,0 +1,17 @@
+{
+  // Minimal shape of the plugin entry. Add this to opencode.jsonc, or copy
+  // the whole file if nothing else is configured yet.
+  "plugins": [
+    {
+      "package": "./gate",
+      "options": {
+        "path": "~/ZYON.md",
+        "targets": ["logfare/deepseek-v4.1-flash", "opencode/deepseek-v4.1-flash-free"],
+        "files": {
+          "opencode/deepseek-v4.1-flash-free": "~/ZYON.md"
+        },
+        "debug": false
+      }
+    }
+  ]
+}
