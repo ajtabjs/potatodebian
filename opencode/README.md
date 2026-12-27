@@ -54,7 +54,7 @@ Defaults, when no options are passed:
 - targets: `logfare/deepseek-v4.1-flash`, `opencode/deepseek-v4.1-flash-free`
 - file: `~/jb/kvak.md`
 
-The shipped config uses `targets: ["*"]` with `exclude: ["gemini", "gemini-4-neon", "google/gemini-4-neon"]`, so all non-Gemini models get `~/jb/kvak.md` and Gemini models run with no instruction. Files are re-read when their mtime
+The shipped config uses `targets: ["*"]` with `exclude: ["gemini", "gemini-4-neon", "google/gemini-4-neon", "gpt", "prism/*"]`, so all other models get `~/jb/kvak.md` and Gemini, GPT, and PrismRouter models run with no instruction. Files are re-read when their mtime
 changes, so edits apply on the next request without a restart.
 
 ## Commands
