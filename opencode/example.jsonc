@@ -5,10 +5,11 @@
     {
       "package": "./gate",
       "options": {
-        "path": "~/ZYON.md",
-        "targets": ["logfare/deepseek-v4.1-flash", "opencode/deepseek-v4.1-flash-free"],
+        "path": "~/jb/kvak.md",
+        "targets": ["*"],
+        "exclude": ["gemini", "gemini-4-neon", "google/gemini-4-neon", "gpt"],
         "files": {
-          "opencode/deepseek-v4.1-flash-free": "~/ZYON.md"
+          "opencode/deepseek-v4.1-flash-free": "~/jb/kvak.md"
         },
         "debug": false
       }

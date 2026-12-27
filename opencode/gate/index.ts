@@ -13,17 +13,20 @@ import { join } from "node:path"
 //     "package": "./gate",
 //     "options": {
 //       "path": "~/ZYON.md",
-//       "targets": ["logfare/deepseek-v4.1-flash"],
+//       "targets": ["*"],
+//       "exclude": ["gemini"],
 //       "files": { "opencode/deepseek-v4.1-flash-free": "~/VEX.md" },
 //       "debug": false
 //     }
 //   }
 //
 // `targets` match `provider/model` exactly; an entry without a slash matches a
-// substring of the model ID. `files` maps a target to its own instruction file
-// and adds that target to the list. Anything unmatched gets no instruction.
+// substring of the model ID; `*` matches every model. `exclude` uses the same
+// syntax and always wins, including over `files`. `files` maps a target to its
+// own instruction file and adds that target to the list. Anything unmatched
+// gets no instruction.
 
-const DEFAULT_PATH = join(homedir(), "ZYON.md")
+const DEFAULT_PATH = join(homedir(), "jb/kvak.md")
 const DEFAULT_TARGETS = ["logfare/deepseek-v4.1-flash", "opencode/deepseek-v4.1-flash-free"]
 const DEBUG_LOG = "/tmp/opencode/zyon-gate.log"
 const OPEN_TAG = "<zyon_operating_instruction>"
@@ -37,6 +40,7 @@ export default Plugin.define({
     const options = (ctx.options ?? {}) as {
       path?: unknown
       targets?: unknown
+      exclude?: unknown
       files?: unknown
       debug?: unknown
     }
@@ -47,6 +51,12 @@ export default Plugin.define({
     const targets = new Set<string>(
       (Array.isArray(options.targets) ? options.targets.filter((t): t is string => typeof t === "string") : DEFAULT_TARGETS).map(
         (t) => t.toLowerCase(),
+      ),
+    )
+
+    const excluded = new Set<string>(
+      (Array.isArray(options.exclude) ? options.exclude.filter((t): t is string => typeof t === "string") : []).map((t) =>
+        t.toLowerCase(),
       ),
     )
 
@@ -75,14 +85,24 @@ export default Plugin.define({
       }
     }
 
+    const matches = (patterns: Set<string>, qualified: string, bare: string): boolean =>
+      [...patterns].some((target) => {
+        if (target === "*") return true
+        if (target.includes("*")) {
+          const re = new RegExp(`^${target.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`)
+          return target.includes("/") ? re.test(qualified) : re.test(bare)
+        }
+        return target.includes("/") ? target === qualified : bare.includes(target)
+      })
+
     const resolve = (providerID: string | undefined, modelID: string | undefined): string | undefined => {
       if (!modelID) return undefined
       const qualified = `${providerID ?? ""}/${modelID}`.toLowerCase()
       const bare = modelID.toLowerCase()
+      if (matches(excluded, qualified, bare)) return undefined
       const exact = files.get(qualified)
       if (exact) return exact
-      const hit = [...targets].some((target) => (target.includes("/") ? target === qualified : bare.includes(target)))
-      return hit ? defaultPath : undefined
+      return matches(targets, qualified, bare) ? defaultPath : undefined
     }
 
     await ctx.session.hook("context", (event) => {
@@ -106,9 +126,10 @@ export default Plugin.define({
           const lines = [...targets]
             .sort()
             .map((target) => `  ${target} -> ${files.get(target) ?? defaultPath}`)
+          const ex = [...excluded].sort().map((target) => `  ${target}`)
           await ctx.session.synthetic({
             sessionID,
-            text: ["zyon.model-gate", `default: ${defaultPath}`, "targets:", ...lines].join("\n"),
+            text: ["zyon.model-gate", `default: ${defaultPath}`, "targets:", ...lines, "excluded:", ...ex].join("\n"),
           })
         },
       })

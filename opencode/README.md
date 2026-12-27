@@ -8,6 +8,8 @@ when one of the gated models handles the request.
 | File | Goes to |
 | --- | --- |
 | `ZYON.md` | `~/ZYON.md` |
+| `kvak.md` | `~/jb/kvak.md` |
+| `skills/` | `~/.config/opencode/skills/` |
 | `gate/index.ts` | `~/.config/opencode/gate/index.ts` |
 | `example.jsonc` | just the plugin entry, for merging into an existing config |
 | `opencode.jsonc` | full config; provider keys are `{env:...}` placeholders |
@@ -19,7 +21,9 @@ keys. `example.jsonc` carries only the plugin entry.
 
 ```sh
 cp ZYON.md ~/ZYON.md
-mkdir -p ~/.config/opencode/gate
+mkdir -p ~/jb ~/.config/opencode/gate ~/.config/opencode/skills
+cp kvak.md ~/jb/kvak.md
+cp -r skills/. ~/.config/opencode/skills/
 cp gate/index.ts ~/.config/opencode/gate/index.ts
 ```
 
@@ -40,16 +44,17 @@ Options, all optional:
 | Option | Meaning |
 | --- | --- |
 | `path` | Default instruction file. `~/` expands to `$HOME`. Default `~/ZYON.md`. |
-| `targets` | Models that get `path`. `provider/model` matches exactly; an entry without a slash matches a substring of the model ID. |
+| `targets` | Models that get `path`. `provider/model` matches exactly; an entry without a slash matches a substring of the model ID; `*` matches every model. |
+| `exclude` | Models never given an instruction. Same syntax as `targets`, checked first and wins over `files`. |
 | `files` | Map of `provider/model` to its own instruction file. Each key is also added as a target. |
 | `debug` | When `true`, appends one line per injection to `/tmp/opencode/zyon-gate.log`. |
 
 Defaults, when no options are passed:
 
 - targets: `logfare/deepseek-v4.1-flash`, `opencode/deepseek-v4.1-flash-free`
-- file: `~/ZYON.md`
+- file: `~/jb/kvak.md`
 
-Any other model runs with no instruction. Files are re-read when their mtime
+The shipped config uses `targets: ["*"]` with `exclude: ["gemini", "gemini-4-neon", "google/gemini-4-neon"]`, so all non-Gemini models get `~/jb/kvak.md` and Gemini models run with no instruction. Files are re-read when their mtime
 changes, so edits apply on the next request without a restart.
 
 ## Commands
