@@ -14,7 +14,7 @@ import { join } from "node:path"
 //     "options": {
 //       "path": "~/ZYON.md",
 //       "targets": ["*"],
-//       "exclude": ["gemini"],
+//       "exclude": ["gemini", "claude", "gpt", "codex", "oai/", "openai/", "prism/*"],
 //       "files": { "opencode/deepseek-v4.1-flash-free": "~/VEX.md" },
 //       "debug": false
 //     }

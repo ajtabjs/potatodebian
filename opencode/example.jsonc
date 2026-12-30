@@ -7,7 +7,7 @@
       "options": {
         "path": "~/jb/kvak.md",
         "targets": ["*"],
-        "exclude": ["gemini", "gemini-4-neon", "google/gemini-4-neon", "gpt", "prism/*"],
+        "exclude": ["gemini", "claude", "gpt", "codex", "oai/", "openai/", "prism/*"],
         "files": {
           "opencode/deepseek-v4.1-flash-free": "~/jb/kvak.md"
         },

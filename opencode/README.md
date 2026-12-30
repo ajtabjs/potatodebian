@@ -45,7 +45,7 @@ Options, all optional:
 | --- | --- |
 | `path` | Default instruction file. `~/` expands to `$HOME`. Default `~/ZYON.md`. |
 | `targets` | Models that get `path`. `provider/model` matches exactly; an entry without a slash matches a substring of the model ID; `*` matches every model. |
-| `exclude` | Models never given an instruction. Same syntax as `targets`, checked first and wins over `files`. |
+| `exclude` | Models never given an instruction. Same syntax as `targets`, checked first and wins over `files`. A leading/trailing wildcard is fine (`oai/*`), and a bare entry is a substring match. |
 | `files` | Map of `provider/model` to its own instruction file. Each key is also added as a target. |
 | `debug` | When `true`, appends one line per injection to `/tmp/opencode/zyon-gate.log`. |
 
@@ -54,7 +54,7 @@ Defaults, when no options are passed:
 - targets: `logfare/deepseek-v4.1-flash`, `opencode/deepseek-v4.1-flash-free`
 - file: `~/jb/kvak.md`
 
-The shipped config uses `targets: ["*"]` with `exclude: ["gemini", "gemini-4-neon", "google/gemini-4-neon", "gpt", "prism/*"]`, so all other models get `~/jb/kvak.md` and Gemini, GPT, and PrismRouter models run with no instruction. Files are re-read when their mtime
+The shipped config uses `targets: ["*"]` with `exclude: ["gemini", "claude", "gpt", "codex", "oai/", "openai/", "prism/*"]`, so all other models get `~/jb/kvak.md`. Gemini, Claude, GPT/Codex (OpenAI), the OpenAI-namespaced relays (`oai/…`, `openai/…`), and PrismRouter models run with no instruction. A bare `gpt`, `claude`, or `gemini` matches any id containing it, so those families are gated out even when exposed under other namespaces or relay aliases (`gpt-6.2-astra`, `codex-auto-review`, `anthropic/claude-opus-5.6`, `claude-sonnet-5`). Files are re-read when their mtime
 changes, so edits apply on the next request without a restart.
 
 ## Commands
