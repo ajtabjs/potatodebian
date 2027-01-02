@@ -1,0 +1,1 @@
+{"name":"opencode-protocol-switcher","private":true,"type":"module","exports":{".":"./index.js","./tui":"./tui.js"}}
